@@ -1,0 +1,46 @@
+{
+ "types": [
+  {"id": "communication", "nom": "Communication ou marketing", "aide": "Réseaux sociaux, newsletter, campagne, lancement."},
+  {"id": "simple", "nom": "Autre projet", "aide": "Produit, étude, événement, organisation."}
+ ],
+ "sections": [
+  {"nom": "Le projet", "questions": [
+   {"id": "nom", "nom": "Comment s'appelle le projet ?", "type": "court", "requis": true},
+   {"id": "but", "nom": "À quoi sert-il, en une phrase ?", "type": "long", "requis": true, "aide": "Qui il aide, et ce qui change pour ces personnes."},
+   {"id": "domaine", "nom": "Dans quel domaine ?", "type": "court", "requis": true, "aide": "Par exemple : artisanat, restauration, formation."},
+   {"id": "etat", "nom": "Où en est-il ?", "type": "choix", "requis": true, "choix": ["Idée, rien n'est lancé", "Lancement en préparation", "Déjà lancé, à développer", "À relancer ou à repositionner"], "aide": "L'étude marketing change selon la réponse."},
+   {"id": "echeance", "nom": "Y a-t-il une date importante ?", "type": "court"}
+  ]},
+  {"nom": "Le résultat attendu", "questions": [
+   {"id": "reussite", "nom": "À quoi verras-tu que c'est réussi ?", "type": "long", "requis": true, "aide": "Un signe concret : des demandes, des ventes, des inscrits, une décision."},
+   {"id": "mesure", "nom": "Comment peut-on le mesurer aujourd'hui ?", "type": "long"}
+  ]},
+  {"nom": "Les personnes", "questions": [
+   {"id": "publics", "nom": "À qui s'adresse le projet ?", "type": "long", "requis": true, "aide": "Un groupe par ligne, du plus important au moins important."},
+   {"id": "pasPour", "nom": "À qui ne s'adresse-t-il pas ?", "type": "long"},
+   {"id": "valideur", "nom": "Qui valide avant que quelque chose sorte ?", "type": "court", "requis": true, "aide": "Un nom ou une fonction, et le remplaçant s'il y en a un."}
+  ]},
+  {"nom": "L'offre et le marché", "questions": [
+   {"id": "offre", "nom": "Que proposes-tu, et comment est-ce vendu ou distribué ?", "type": "long"},
+   {"id": "alternatives", "nom": "Que font les gens aujourd'hui sans toi ?", "type": "long", "aide": "Concurrents, solution maison, ou rien."},
+   {"id": "zone", "nom": "Quels pays ou quelle zone ?", "type": "court"}
+  ]},
+  {"nom": "Le travail à produire", "questions": [
+   {"id": "livrables", "nom": "Que faut-il produire, et à quel rythme ?", "type": "long", "requis": true, "aide": "Par exemple : deux posts par semaine et une newsletter par mois."},
+   {"id": "canaux", "nom": "Sur quels canaux ?", "type": "long", "aide": "Ajoute l'adresse des comptes qui existent déjà."},
+   {"id": "langues", "nom": "Dans quelles langues ?", "type": "court", "requis": true},
+   {"id": "moyens", "nom": "Combien de temps et quel budget par semaine ?", "type": "court"}
+  ]},
+  {"nom": "Le style et les limites", "questions": [
+   {"id": "style", "nom": "Quel ton, quels exemples aimes-tu ou refuses-tu ?", "type": "long"},
+   {"id": "interdits", "nom": "Que ne faut-il jamais dire ou montrer ?", "type": "long"},
+   {"id": "confidentiel", "nom": "Qu'est-ce qui doit rester confidentiel ?", "type": "long", "requis": true, "aide": "Les agents ne l'écrivent dans aucune recherche web ni aucun contenu."}
+  ]},
+  {"nom": "La façon de travailler", "questions": [
+   {"id": "preuves", "nom": "Veux-tu suivre la preuve de chaque affirmation ?", "type": "choix", "choix": ["Non", "Oui, pour les chiffres et les promesses"], "aide": "Facultatif. Utile si le secteur est réglementé ou si la concurrence surveille."},
+   {"id": "veille", "nom": "Veux-tu une veille à lire chaque semaine ?", "type": "choix", "choix": ["Oui, le lundi matin", "Oui, un autre jour", "Non"]},
+   {"id": "interface", "nom": "Comment veux-tu utiliser le hub ?", "type": "long", "aide": "Ce que tu veux voir en premier, tes propres mots pour les étapes, ta couleur."},
+   {"id": "outils", "nom": "Quels outils utilises-tu déjà ?", "type": "court", "aide": "Notion, Drive, Figma, outil de statistiques."}
+  ]}
+ ]
+}

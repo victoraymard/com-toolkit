@@ -1,0 +1,115 @@
+[
+ {
+  "id": "velo-recu-a-noel-trois-points-a-regarder",
+  "version": 2,
+  "creeLe": "2026-12-29T13:16:20Z",
+  "majLe": "2026-12-29T13:16:36Z",
+  "data": {
+   "titre": "Vélo reçu à Noël : trois points à regarder avec votre enfant",
+   "resume": "Trois photos sur un vélo d'enfant : hauteur de selle, poignées de frein à portée de main, casque (obligatoire avant 12 ans). On retient qu'un contrôle simple se fait à la maison et que l'atelier ouvre le 6 mars.",
+   "pourquoi": "Pour les parents, pendant les vacances de Noël : à sortir cette semaine, sinon l'occasion passe. Réglages à valider par le mécanicien, règle du casque à vérifier.",
+   "format": "Carrousel",
+   "public": "Parents",
+   "canaux": [
+    "Instagram"
+   ],
+   "source": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033665805",
+   "effort": "Moyen : un vélo d'enfant à trouver et trois photos",
+   "etat": "retenue",
+   "livrable": "velo-recu-a-noel-trois-points-a-regarder"
+  }
+ },
+ {
+  "id": "en-vitrine-ici-debuter-est-normal-atelie",
+  "version": 2,
+  "creeLe": "2026-12-29T13:16:20Z",
+  "majLe": "2026-12-29T13:16:36Z",
+  "data": {
+   "titre": "En vitrine : « Ici, débuter est normal. Ateliers le samedi à partir du 6 mars »",
+   "resume": "Une affiche vert sapin avec des mains sur un vélo et la promesse « deux heures sur votre propre vélo, avec un mécanicien ». On retient la date et qu'on peut venir sans rien savoir.",
+   "pourquoi": "La vitrine existe déjà, les comptes en ligne partent de zéro. Semaine du 4 janvier, sans prix. Le QR code du lien de réservation s'ajoute dès que l'outil est choisi.",
+   "format": "Affiche",
+   "public": "Trajets à vélo",
+   "canaux": [
+    "Affiche en boutique"
+   ],
+   "source": "étude",
+   "effort": "Faible : un téléphone et une impression",
+   "etat": "retenue",
+   "livrable": "en-vitrine-ici-debuter-est-normal-atelie"
+  }
+ },
+ {
+  "id": "rouler-de-nuit-ce-qu-on-verifie-sur-votr",
+  "version": 1,
+  "creeLe": "2026-12-29T13:16:20Z",
+  "majLe": "2026-12-29T13:16:20Z",
+  "data": {
+   "titre": "Rouler de nuit : ce qu'on vérifie sur votre vélo, devant et derrière",
+   "resume": "Une photo d'un vélo de trajet avec les feux et les catadioptres entourés. On retient quoi contrôler avant de repartir ce soir.",
+   "pourquoi": "Pour ceux qui vont au travail dans le noir en janvier. Semaine du 11 janvier. Liste à vérifier sur la page officielle et à faire relire par le mécanicien.",
+   "format": "Photo",
+   "public": "Trajets à vélo",
+   "canaux": [
+    "Instagram",
+    "Affiche en boutique"
+   ],
+   "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34169?lang=fr",
+   "effort": "Faible : une photo annotée"
+  }
+ },
+ {
+  "id": "j-ai-peur-de-casser-quelque-chose-commen",
+  "version": 1,
+  "creeLe": "2026-12-29T13:16:20Z",
+  "majLe": "2026-12-29T13:16:20Z",
+  "data": {
+   "titre": "« J'ai peur de casser quelque chose » : comment on s'y prend à l'atelier",
+   "resume": "Quatre photos des mains du mécanicien : repérer la pièce, montrer le geste, laisser essayer, vérifier ensemble. On retient qu'on n'est pas seul devant son vélo.",
+   "pourquoi": "Pour ceux qui n'osent pas toucher à leur vélo ; ce frein est une hypothèse de l'étude, à confronter aux entretiens. Semaine du 18 janvier. Accord du mécanicien nécessaire.",
+   "format": "Carrousel",
+   "public": "Trajets à vélo",
+   "canaux": [
+    "Instagram"
+   ],
+   "source": "étude",
+   "effort": "Moyen : quatre photos avec le mécanicien"
+  }
+ },
+ {
+  "id": "chaine-sautee-avant-le-travail-la-remett",
+  "version": 1,
+  "creeLe": "2026-12-29T13:16:20Z",
+  "majLe": "2026-12-29T13:16:20Z",
+  "data": {
+   "titre": "Chaîne sautée avant le travail : la remettre, étape par étape",
+   "resume": "En 30 secondes sous-titrées : la chaîne sortie, le geste, l'erreur fréquente, le résultat. On retient qu'on peut se dépanner seul et apprendre le reste le samedi.",
+   "pourquoi": "Pour se faire découvrir sur une panne concrète du trajet. Semaine du 25 janvier. Des vidéos existent déjà : ce qui distingue celle-ci, c'est le mécanicien et le lieu où venir.",
+   "format": "Vidéo courte",
+   "public": "Trajets à vélo",
+   "canaux": [
+    "Instagram"
+   ],
+   "source": "étude",
+   "effort": "Moyen : tournage au téléphone, montage et sous-titres"
+  }
+ },
+ {
+  "id": "premiere-lettre-racontez-nous-votre-dern",
+  "version": 1,
+  "creeLe": "2026-12-29T13:16:20Z",
+  "majLe": "2026-12-29T13:16:20Z",
+  "data": {
+   "titre": "Première lettre : racontez-nous votre dernière panne",
+   "resume": "La lettre annonce l'ouverture du 6 mars, explique les deux heures d'atelier et demande au lecteur sa dernière panne, en réponse directe. On retient que l'atelier se prépare avec ses futurs participants.",
+   "pourquoi": "Pour recueillir les mots du public et trouver des personnes à interroger. Fin janvier, si des adresses ont été recueillies avec accord ; sinon, poser la question au comptoir.",
+   "format": "Newsletter",
+   "public": "Trajets à vélo",
+   "canaux": [
+    "Newsletter"
+   ],
+   "source": "étude",
+   "effort": "Moyen : outil d'envoi à choisir et adresses à recueillir"
+  }
+ }
+]

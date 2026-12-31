@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub du projet</title>
+<link rel="stylesheet" href="/hub.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <div class="brand"><span id="nom">Hub du projet</span></div>
+    <nav class="tabs" id="onglets" aria-label="Vues"></nav>
+    <button class="btn primary" id="nouveau" type="button">+</button>
+  </header>
+  <div id="bandeau" hidden></div>
+  <main id="vue"><div class="empty">Chargement…</div></main>
+</div>
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="fiche" role="dialog" aria-modal="true" aria-label="Fiche"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/hub.js"></script>
+</body>
+</html>

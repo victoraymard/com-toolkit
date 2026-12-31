@@ -1,0 +1,80 @@
+[
+ {
+  "id": "capacite-du-samedi",
+  "version": 1,
+  "creeLe": "2026-12-29T13:10:35Z",
+  "majLe": "2026-12-29T13:10:35Z",
+  "data": {
+   "date": "2026-12-29",
+   "sujet": "Capacité du samedi",
+   "decision": "Deux créneaux de 6, à ajuster",
+   "pourquoi": "Un groupe de 12 pour un mécanicien paraît trop grand",
+   "par": "Personne porteuse du projet"
+  }
+ },
+ {
+  "id": "inscriptions",
+  "version": 1,
+  "creeLe": "2026-12-29T13:10:35Z",
+  "majLe": "2026-12-29T13:10:35Z",
+  "data": {
+   "date": "2026-12-29",
+   "sujet": "Inscriptions",
+   "decision": "Un seul lien de réservation, en QR code sur l'affiche",
+   "pourquoi": "Pouvoir compter les inscrits",
+   "par": "Personne porteuse du projet"
+  }
+ },
+ {
+  "id": "rythme",
+  "version": 1,
+  "creeLe": "2026-12-29T13:10:35Z",
+  "majLe": "2026-12-29T13:10:35Z",
+  "data": {
+   "date": "2026-12-29",
+   "sujet": "Rythme",
+   "decision": "Deux publications par semaine préparées tous les quinze jours ; une si ça déborde",
+   "pourquoi": "Trois heures par semaine",
+   "par": "Personne porteuse du projet"
+  }
+ },
+ {
+  "id": "visibilite-au-depart",
+  "version": 1,
+  "creeLe": "2026-12-29T13:10:35Z",
+  "majLe": "2026-12-29T13:10:35Z",
+  "data": {
+   "date": "2026-12-29",
+   "sujet": "Visibilité au départ",
+   "decision": "Chercher des relais locaux avant l'ouverture",
+   "pourquoi": "On part de zéro",
+   "par": "Personne porteuse du projet"
+  }
+ },
+ {
+  "id": "ateliers-a-l-ouverture",
+  "version": 1,
+  "creeLe": "2026-12-29T13:10:35Z",
+  "majLe": "2026-12-29T13:10:35Z",
+  "data": {
+   "date": "2026-12-29",
+   "sujet": "Ateliers à l'ouverture",
+   "decision": "Dès le 6 mars, prix à fixer et à annoncer avant",
+   "pourquoi": "Remplir les samedis dès l'ouverture",
+   "par": "Personne porteuse du projet"
+  }
+ },
+ {
+  "id": "veille",
+  "version": 1,
+  "creeLe": "2026-12-29T13:10:35Z",
+  "majLe": "2026-12-29T13:10:35Z",
+  "data": {
+   "date": "2026-12-29",
+   "sujet": "Veille",
+   "decision": "Chaque lundi à 8 h",
+   "pourquoi": "Demande explicite",
+   "par": "Personne porteuse du projet"
+  }
+ }
+]

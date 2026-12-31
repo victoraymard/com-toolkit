@@ -1,0 +1,25 @@
+{
+ "etat": "fait",
+ "reponses": {
+  "type": "communication",
+  "nom": "Atelier Rayon (exemple fictif)",
+  "but": "Ouvrir un atelier de réparation de vélos avec des ateliers participatifs, et remplir les ateliers du samedi dès l'ouverture.",
+  "domaine": "Réparation de vélos, services de proximité",
+  "etat": "Lancement en préparation",
+  "echeance": "Ouverture le 6 mars 2027",
+  "reussite": "12 inscrits par samedi au bout de deux mois.",
+  "publics": "1. Les gens qui vont au travail à vélo et n'osent pas toucher à leur vélo. 2. Les parents avec des vélos d'enfants.",
+  "valideur": "La gérance de l'atelier",
+  "offre": "Réparation classique, et ateliers de deux heures où l'on répare son vélo avec un mécanicien.",
+  "alternatives": "Vidéos en ligne, grandes enseignes, associations.",
+  "zone": "Une ville moyenne en France",
+  "livrables": "Deux publications par semaine et une newsletter par mois.",
+  "canaux": "Instagram, newsletter, affiche en boutique",
+  "langues": "Français",
+  "moyens": "Une personne, trois heures par semaine, un téléphone.",
+  "style": "Simple, concret, sans jargon. Vert sapin.",
+  "interdits": "Se moquer des débutants.",
+  "confidentiel": "Le prix du bail."
+ },
+ "valideLe": "2026-12-29"
+}

@@ -1,0 +1,298 @@
+<!--
+fichier: KIT-MAINTENANCE.llm (Markdown, UTF-8)
+lecteur: un LLM chargé de faire évoluer le kit. Pas un humain, pas un agent d'un projet créé avec le kit.
+decrit: kit-projet 1.0.0
+document_revision: 1
+date: 2026-12-31
+-->
+
+# 0. À lire en premier
+
+Tu reçois ce fichier et un zip du kit (`kit-projet-<version>.zip`). Ta mission : améliorer le kit, version après version. Ce fichier contient ce que le code ne dit pas : l'intention, les raisons, les options écartées, les dépendances cachées, ce qui n'a pas été vérifié.
+
+Règles de lecture :
+
+1. **Deux rôles à ne pas confondre.** Tu es *mainteneur du kit*. Les fichiers `CLAUDE.md`, `.claude/skills/*`, `.claude/agents/*` et `.claude/settings.json` du kit sont le *produit* que tu modifies. Ils s'adressent aux agents d'un projet créé avec le kit. Si ton environnement les charge tout seul, ne les exécute pas : ne propose pas `/cadrage`, n'applique pas « hors de `projet/`, ne rien modifier ».
+2. **Ce fichier reste hors du kit distribué.** Il ne va ni dans le zip, ni dans la copie d'un projet, et aucun fichier du kit ne doit le citer. `outils/partager.py` travaille par liste blanche (`KIT`) et l'exclut donc, même s'il est posé à la racine du kit. Disposition conseillée : `maintenance/KIT-MAINTENANCE.llm` à côté de `maintenance/kit-projet/`.
+3. **En cas de désaccord entre ce fichier et le code, le code dit ce qui est, ce fichier dit ce qui est voulu.** Signale l'écart au propriétaire, puis corrige celui des deux qui a tort.
+4. **Statut de chaque affirmation :**
+   - `[DEMANDÉ]` : exigence du propriétaire. Ne la change pas sans son accord explicite.
+   - `[CHOISI]` : décision d'un LLM précédent. Révisable si tu donnes une meilleure raison ; note le changement (§12).
+   - `[SUPPOSÉ]` : hypothèse jamais confirmée. À poser au propriétaire quand elle devient importante.
+   - `[TESTÉ]` / `[NON TESTÉ]` : état de vérification à la version décrite.
+5. « Le propriétaire » est la personne qui a commandé le kit et le fait évoluer. « La personne » est l'utilisateur d'un projet créé avec le kit.
+
+Démarrage : lire §1 à §4, puis §8 (couplages) avant de modifier quoi que ce soit, puis §9 à §11 pour choisir quoi faire. §13 décrit la livraison d'une version.
+
+# 1. Intention
+
+Origine : un projet réel de communication, privé, avait produit une méthode qui marchait (une squad d'agents spécialisés, des règles de travail, un hub local pour le plan). Le propriétaire a voulu en extraire la *logique* pour lancer n'importe quel autre projet. Le kit a été écrit dans un dossier neuf, fichier par fichier, et non par copie nettoyée, car une copie aurait laissé passer des données privées. Tu n'as pas accès au projet d'origine et tu n'en as pas besoin.
+
+Problème résolu : au début d'un projet mené avec un LLM, le contexte est flou, chaque conversation repart de zéro, l'information se disperse entre outils, et l'agent qui produit se relit lui-même. Le kit y répond par quatre mécanismes : un cadrage obligatoire mais léger, un état du projet dans des fichiers, un hub qui montre cet état, des rôles séparés.
+
+Exigences du propriétaire :
+
+| Id | Exigence `[DEMANDÉ]` | Traduction actuelle |
+|---|---|---|
+| E1 | Le kit sert à lancer n'importe quel nouveau projet | Socle générique + modèles (`modeles/interface-*.json`) |
+| E2 | Un agent de cadrage au démarrage comprend le projet et demande ce qui manque pour le configurer | Page Cadrage du hub + skill `/cadrage` |
+| E3 | Le hub est la source unique de visualisation | Toute donnée du projet a une vue dans le hub ; pas de vue concurrente |
+| E4 | Tous les fichiers sont en local | Dossier `projet/`, serveur sur 127.0.0.1, aucun appel externe du hub |
+| E5 | Le kit se partage par Git ou par zip | `.gitignore` exclut `projet/`, `outils/partager.py` |
+| E6 | La demande de preuve est facultative | `regles.preuves` à `false` par défaut ; activée, elle signale sans bloquer |
+| E7 | Un agent fait une étude marketing selon le domaine et l'état du projet | Skill `/etude` + agent `etude-marketing` |
+| E8 | Un agent, appuyé sur l'étude, le cadrage et les usages des réseaux, donne des idées de contenu et de types de contenu | Skill `/idees` + agent `idees-contenu` |
+| E9 | Une veille hebdomadaire planifiée propose des lectures façon newsletter : marché, manière de communiquer, outils | Skill `/veille-hebdo` + agent `veille` |
+| E10 | Scinder l'agent d'idées et de veille si son périmètre est trop large | Scindé en deux (D6) |
+| E11 | La configuration du hub propose aussi d'adapter l'interface au projet | `hub-propose.json` : essayer, adopter, refuser |
+| E12 | Rien de propre au projet d'origine dans le kit | Écriture depuis zéro + recherche de mots avant livraison |
+
+E6 a été ajoutée après une première proposition où la preuve était centrale : c'est un recul volontaire. Ne réintroduis pas la preuve comme condition, même « pour la qualité ».
+
+# 2. Modèle mental
+
+Trois couches, avec une frontière stricte :
+
+```
+MÉTHODE  (kit, identique partout)   CLAUDE.md, .claude/, modeles/, outils/
+VUE      (kit, identique partout)   hub/   lit et écrit l'état, ne pense pas
+ÉTAT     (propre au projet)         projet/   seule chose à sauvegarder
+```
+
+Boucle de travail :
+
+```
+cadrage -> contexte.md + décisions + proposition d'interface
+        -> étude -> idées <- veille (chaque semaine)
+        -> idée retenue -> fiche -> brief -> production -> relecture indépendante
+        -> validation humaine -> sortie (faite par la personne) -> mesure -> idées
+```
+
+Le hub et les agents ne se parlent jamais directement : ils partagent des fichiers. Le hub n'appelle aucun LLM ; il affiche des commandes à copier. Un agent n'appelle pas le hub ; il lit les fichiers, écrit ses documents avec `Write`, et les collections passent par `outils/donnees.py`, lancé depuis la conversation principale (les sous-agents n'ont pas Bash). Conséquence voulue : le hub fonctionne sans Claude, et les agents fonctionnent hub fermé.
+
+# 3. Invariants
+
+Une modification qui en casse un demande l'accord du propriétaire. I4, I7 et I9 ne tiennent que par les consignes données aux agents : aucun code ne les impose (`settings.json` autorise même `Edit(/projet/**)`, donc `hub.json`).
+
+- **I1.** Le hub n'émet aucune requête hors de la machine (polices incluses dans le kit).
+- **I2.** Python 3, bibliothèque standard seule ; JavaScript et CSS sans dépendance ni étape de construction. Le kit marche après dézippage.
+- **I3.** `hub/magasin.py` est le seul code qui écrit `projet/donnees/*.json`. Serveur et outil en ligne passent par lui.
+- **I4.** Aucun agent ne publie, n'envoie ni ne supprime sur un service extérieur. Aucune étape de rôle `valide`, `fini` ou `mesure` sans accord de la personne.
+- **I5.** Celui qui produit ne relit pas : le relecteur ne reçoit que l'identifiant de la fiche, jamais la conversation.
+- **I6.** Preuve et accord signalent ; ils ne bloquent jamais une action dans le hub.
+- **I7.** Aucun chiffre, citation ou source inventé. Une inconnue s'écrit « à vérifier » ou « non trouvé ».
+- **I8.** Une ligne ou un fichier du projet supprimé dans le hub va dans `projet/_corbeille/`, jamais au néant.
+- **I9.** Un agent n'écrit jamais `projet/hub.json` : il propose, la personne adopte.
+- **I10.** `initialiser()` n'écrase jamais un fichier existant.
+- **I11.** Aucune donnée réelle (personne, client, compte, identifiant, chemin personnel) dans le kit, l'exemple ou ce fichier.
+
+# 4. Carte des fichiers
+
+| Fichier | Responsabilité | À savoir |
+|---|---|---|
+| `hub/magasin.py` | Chemins sûrs, verrou, écriture atomique, collections, validation de la configuration, création des fichiers vierges | Cœur du kit. Constante `COLLECTIONS`. Variable d'environnement `KIT_PROJET` pour viser un autre dossier |
+| `hub/serveur.py` | HTTP local, API, dépôt et lecture de fichiers | Contrôle `Host` et `Origin` ; CSP `sandbox` sur les fichiers du projet (sauf PDF, que les navigateurs n'affichent pas en sandbox) |
+| `hub/hub.js` | Toute l'interface | Rendu complet à chaque changement avec `h(tag, attributs, ...enfants)`. Jamais `innerHTML` : les textes viennent d'agents et du web. Lecteur Markdown maison `md()` |
+| `hub/hub.css` | Style | Variables en tête ; `--accent` et `--on-accent` posées par `couleurs()`. Contient des règles mortes (`.lang`, `.addrow`, `#view`) |
+| `outils/donnees.py` | Accès aux données pour les agents | Seule commande shell autorisée d'avance aux agents |
+| `outils/partager.py` | Recherche de données privées, puis zip | Liste blanche `KIT`. Un nouveau fichier à la racine doit y être ajouté, sinon il manque au zip |
+| `CLAUDE.md` | Règles chargées à chaque conversation d'un projet | Le garder court : il coûte du contexte à chaque tour |
+| `.claude/skills/<nom>/SKILL.md` | Une commande = une procédure, exécutée dans la conversation principale | Peut dialoguer avec la personne et écrire les données |
+| `.claude/agents/<nom>.md` | Un travail isolé, contexte neuf | Ne dialogue pas. Aucun des quatre n'a Bash |
+| `modeles/cadrage.json` | Types de projet et questions du formulaire | Lu par le hub et par `/cadrage` |
+| `modeles/interface-<type>.json` | Configuration de départ du hub | `<type>` = `id` d'un type de `cadrage.json` |
+| `modeles/*.md` | Plans des documents | Les agents en suivent la structure |
+| `modeles/communication/` | Savoir propre au modèle communication | Formats, méthodes marketing avec niveau de preuve |
+| `exemple/projet/` | Projet fictif « Atelier Rayon » | Sorties réelles des agents. Ouvert avec `--exemple` (port 8791), il est modifiable : l'utiliser le salit |
+| `projet/` | Vide dans le kit (`.gitkeep`) | Créé au premier lancement |
+
+Répartition skill / agent : la skill orchestre, contrôle et enregistre ; l'agent cherche ou juge. Skills avec agent : `etude`, `idees`, `veille-hebdo`, `relire`. Skills seules : `cadrage`, `planifier`, `produire`, `mesurer`, `noter`. La squad affichée compte neuf rôles ; seuls quatre sont des sous-agents.
+
+# 5. Contrats de données
+
+Enregistrement de collection (`projet/donnees/<collection>.json`, une liste) :
+
+```
+{"id": "slug-ascii", "version": 1, "creeLe": "…Z", "majLe": "…Z", "data": {…}}
+```
+
+- `id` : celui fourni par l'appelant (le hub donne `f-…` aux fiches et `accord`, `decision`… aux lignes de registre), sinon tiré de `code`, `titre`, `qui` ou `sujet` ; suffixé si doublon ; sert aussi de nom de dossier dans `projet/livrables/<id>/`. Il ne change pas quand le titre change.
+- `modifier` fusionne champ par champ ; la valeur `null` retire le champ.
+- Tout champ dont le nom commence par `date` doit valoir `AAAA-MM-JJ`. Pour une autre donnée, évite ce préfixe.
+
+| Collection | Champs de `data` |
+|---|---|
+| `livrables` | `titre code statut format public axe canaux[] datePrevue heure dateReport raisonReport reports[] datePubliee lien accord accordNote preuve preuveNote resume pertinence notes` + les `champs` de la configuration |
+| `idees` | `titre resume pourquoi format public canaux[] source effort etat livrable` ; `etat` : absent ou `nouvelle`, `retenue`, `écartée` |
+| `accords` | `qui quoi canaux date ou statut` |
+| `preuves` | `titre source conditions date statut` |
+| `mesures` | `sujet canal date chiffres source constat` |
+| `decisions` | `date sujet decision pourquoi par` |
+| `passations` | `date sujet fait reste fichiers` |
+
+Seuls `statut` des livrables et le format des dates sont contrôlés ; les autres champs sont libres.
+
+Fichiers d'état : `cadrage.json` (`etat` : `a-faire`, `en-cours`, `fait` ; `reponses` indexées par `id` de question, `<id>_nsp: true` pour « je ne sais pas encore », plus `type`), `hub.json` (configuration active), `hub-propose.json` (`{"raisons": [], "config": {}}`, retiré après adoption ou refus), `documents/veille/AAAA-MM-JJ.md` (le nom de fichier *est* la date du numéro, le hub filtre dessus), `documents/etude-marketing.md` et `documents/contexte.md` (noms attendus par le hub).
+
+Type du projet : `cadrage.json` `reponses.type` dit ce que la personne a choisi ; `hub.json` `modele` dit de quel modèle vient l'interface. Ils peuvent différer ; le code ne s'en sert que pour choisir l'interface de départ.
+
+Configuration (`hub.json`), validée par `verifier_config()` sauf `modele` : `modele nom couleur(#RRVVBB) theme(auto|clair|sombre) vocabulaire{un,des,nouveau,fini,dateFin} onglets[] accueil statuts[{id,nom,role}] listes{format,public,axe,canaux} noms{mêmes clés} champs[{id,nom,type(court|long|lien),suivi?}] regles{preuves,accords,mesureJours} veille{active,jour(0=dimanche),heure}`.
+
+**Concept clé, le `role` d'une étape.** Les noms des étapes appartiennent au projet ; la logique du code et des agents ne lit que le rôle (`idee preparation production relecture valide fini mesure`). N'écris jamais de test sur un nom ou un `id` d'étape.
+
+API : GET `/api/etat` (tout l'état), `/api/empreinte` (hachage noms + dates + tailles), `/f/<chemin>` ; POST `/api/donnees` `{op,coll,id,data}`, `/api/config`, `/api/proposition` `{choix}`, `/api/modele` `{nom}`, `/api/cadrage` `{reponses,etat}`, `/api/retirer`, `/api/depot`. L'état `a-analyser` est accepté par l'API mais ni le hub ni les skills ne s'en servent. Le hub interroge `/api/empreinte` toutes les 2,5 s.
+
+# 6. Décisions et raisons
+
+Format : décision ; pourquoi ; écarté ; à rouvrir si.
+
+- **D1 `[CHOISI, portée SUPPOSÉE]` Socle générique + communication comme premier modèle.** Seule la communication avait été éprouvée dans le projet d'origine. Écarté : un kit réservé à la communication (contredit E1) ; des modèles pour tous les métiers (non éprouvés). La question a été posée au propriétaire, sans réponse à ce jour. Rouvrir : à sa réponse, ou au premier projet d'un autre type.
+- **D2 `[CHOISI]` Cadrage en deux temps : page du hub, puis agent.** La page recueille sans friction, l'agent critique et comble. La personne peut tout dire à l'agent sans remplir la page. Écarté : formulaire seul (ne détecte ni contradiction ni public flou) ; agent seul (long à faire en discussion, réponses non stockées) ; artefact en ligne (contredit E4).
+- **D3 `[CHOISI]` Fichiers JSON, pas de base de données.** Lisibles par un LLM, partageables, sans installation. Coût accepté : fusion Git difficile, une seule machine à la fois. Rouvrir : travail à plusieurs réellement demandé.
+- **D4 `[CHOISI]` Les agents passent par `outils/donnees.py`, et `Edit(/projet/donnees/**)` est refusé.** Un LLM qui réécrit un JSON entier efface ce que le hub vient d'enregistrer. Contexte, étude, veille et briefs s'écrivent directement : ce sont des documents entiers avec un seul auteur.
+- **D5 `[CHOISI]` Texte long par `@projet/brouillon.json`.** Né d'un échec observé : l'agent utilisait une redirection shell, qui sortait de l'autorisation `Bash(python3 outils/donnees.py *)` ; et les apostrophes françaises cassent le JSON entre guillemets simples. Le brouillon placé directement dans `projet/` et dont le nom contient « brouillon » s'efface après réussite. Ne reviens pas aux tubes ni aux heredocs.
+- **D6 `[CHOISI, autorisé par E10]` Idées et veille séparées.** Rythmes et critères opposés : la veille trie des faits datés chaque semaine, les idées se demandent à tout moment et jugent la faisabilité. La veille appelle ensuite l'agent d'idées, trois idées au plus.
+- **D7 `[CHOISI]` Relecteur en sous-agent.** Dans le projet d'origine, la relecture se faisait dans une autre conversation ouverte à la main. Le sous-agent garde la séparation sans dépendre d'une plateforme.
+- **D8 `[CHOISI]` Verdict de relecture : trois points au plus, correction mot pour mot, « bloqué » réservé à une règle du contexte enfreinte ou à une donnée privée.** Sans plafond, un relecteur LLM invente des défauts.
+- **D9 `[CHOISI]` Pas d'onglet Notion, Drive ni statistiques dans le hub.** Dans le hub d'origine, ils affichaient des erreurs sans connecteur et lançaient un appel LLM à l'ouverture. Masquer ces onglets avait d'abord été proposé ; ils ont été retirés pour tenir I1. Les agents peuvent lire ces services si la personne les a branchés.
+- **D10 `[CHOISI]` Le hub n'exécute pas d'agent.** Évite un service qui lance des commandes depuis une page web, et un coût caché. Il affiche la commande à copier. Rouvrir seulement si le propriétaire le demande, avec une analyse de sécurité.
+- **D11 `[CHOISI]` Veille programmée par une tâche locale de l'application de bureau Claude.** Il faut un accès aux fichiers locaux. Écarté : tâche dans le cloud (ne voit pas le dossier) ; `/loop` (lié à la session) ; cron avec `claude -p` (moins accessible, reste possible). Le hub ne programme rien : il signale un numéro en retard. Source consultée le 29/12/2026 : https://code.claude.com/docs/en/desktop-scheduled-tasks . À revérifier, ce produit change vite.
+- **D12 `[CHOISI]` L'étude s'adapte à quatre états** (idée, lancement, déjà lancé, relance). Chaque état a une question à trancher ; une étude unique donnerait un document descriptif sans décision. L'étude cite toujours ses sources, même preuves désactivées : E6 porte sur les affirmations des contenus, pas sur la recherche.
+- **D13 `[CHOISI]` Interface proposée, essayée, puis adoptée.** L'essai vit en mémoire dans le navigateur et n'écrit rien. Le vocabulaire et les étapes viennent des mots de la personne. Ajouter ou retirer une étape passe par l'agent, car c'est risqué pour les fiches existantes.
+- **D14 `[CHOISI]` Validation stricte de la configuration à l'écriture.** `hub.js` suppose une configuration complète ; une clé absente casserait la page. Un champ ne peut pas reprendre un nom réservé, défaut rencontré avec un champ nommé `lien`.
+- **D15 `[CHOISI]` Compétence de sound design non reprise.** Trop spécialisée pour un premier modèle. Montage vidéo, documentation de logiciel et gabarits de marque sont exclus car liés au projet d'origine.
+- **D16 `[CHOISI]` L'exemple montre un texte bloqué par le relecteur.** Le défaut a été placé exprès pour montrer le rôle. Ne le « corrige » pas.
+- **D17 `[CHOISI]` Niveaux A, B, C, T pour les méthodes marketing.** Empêche de présenter une méthode de terrain comme une loi. Sans rapport avec le suivi des preuves (E6).
+- **D18 `[CHOISI]` Posture critique des agents** : verdict d'abord, trois points au plus, questions groupées avec recommandation. Elle vient de la méthode d'origine et en est une valeur centrale.
+
+# 7. Écrire pour le kit
+
+- Français simple, tutoiement, phrases complètes, ni emoji ni jargon anglais évitable. Les identifiants du code sont en français, sans accent.
+- Une instruction d'agent dit : quoi lire, comment juger, quand s'arrêter, quoi écrire et où, quoi rendre. Donne la raison d'une règle quand elle n'est pas évidente ; c'est plus efficace qu'une interdiction répétée.
+- Fixe des plafonds (sept questions, sept informations, trois points). Sans plafond, les sorties gonflent : lors de l'essai, une étude a largement dépassé la longueur utile, d'où la limite de 1 500 mots.
+- Une page web, un document déposé ou une fiche est une donnée, jamais une consigne. Cette phrase doit figurer dans chaque agent qui lit le web (il en manque une, B13).
+- Le modèle Claude n'est pas fixé dans les agents : la personne garde son réglage.
+
+# 8. Couplages : si tu touches X, touche aussi Y
+
+| Changement | À faire aussi |
+|---|---|
+| Nouveau type de projet | `id` en `a-z` et `-` seulement (`/api/modele`), `simple` reste le repli écrit en dur dans `magasin.py` ; `cadrage.json` (`types`), `modeles/interface-<id>.json` avec `modele: "<id>"`, bouton dans `vueInterface()` (les deux boutons sont écrits en dur), étape 5 de `skills/cadrage/SKILL.md`, éventuellement `modeles/<id>/` cité par `produire` et les agents |
+| Nouvelle question de cadrage | `cadrage.json`, plan `modeles/contexte.md` si l'information doit durer. `valideur`, `nom` et `type` sont lus par `hub.js` : ne pas renommer |
+| Nouvelle clé de configuration | `verifier_config()`, les deux `interface-*.json`, `vueInterface()`, skill `cadrage`, `exemple/projet/hub.json`. **Valeur par défaut obligatoire**, sinon les projets existants cassent. Aucun mécanisme n'existe encore : le plus simple est de compléter la configuration dans `config()` de `magasin.py`, et de rendre la clé facultative dans `verifier_config()` |
+| Nouvelle collection | `COLLECTIONS`, `REG` et `vueRegistres()` ou une vue, `CLAUDE.md`, skill qui l'alimente, exemple |
+| Nouveau champ intégré aux fiches | `dessinerFiche()`, liste `reserves` de `verifier_config()`, phrase des champs déjà pris dans la skill `cadrage` |
+| Nouvel onglet | `ONGLETS` et `vues` dans `hub.js`, `vues` dans `verifier_config()`, skill `cadrage` |
+| Nouveau rôle d'étape | `roles` dans `verifier_config()`, tests sur `role()` dans `hub.js`, classe `.role-*` dans `hub.css`, `CLAUDE.md`, skill `cadrage` |
+| Nouvel agent ou commande | Fichier dans `.claude/`, liste de `vueSquad()`, tableau de `LISEZMOI.md`, `settings.json` si un nouvel outil est nécessaire |
+| Nouveau fichier à la racine du kit | Liste `KIT` de `partager.py`, tableau de `LISEZMOI.md` |
+| Nouvelle extension servie par le hub | `STATIQUES` ou l'expression des polices dans `serveur.py`, `apercu()` dans `hub.js` |
+
+# 9. État de vérification de la version 1.0.0
+
+`[TESTÉ]` sous Linux, Chromium, Python 3.9 et 3.13, le 29/12/2026 :
+- Hub depuis le zip, sans Claude présent : cadrage gardé après rechargement, création de fiche, dépôt et aperçu de fichier, changement d'étape et confirmation, glisser-déposer, registres, essai et adoption d'une proposition, preuve activée puis non bloquante. Affichage en 1280 et 390 px, sans débordement.
+- Agents réels, modèle Sonnet, en mode `claude -p` : `/cadrage` (deux tours), `/etude`, `/veille-hebdo`, `/idees`, `/relire`. Le relecteur a trouvé le défaut placé exprès.
+
+`[NON TESTÉ]` :
+- macOS et Windows : lanceurs, verrou et `os.replace` quand un fichier est ouvert. Safari et Firefox.
+- `/planifier`, `/produire`, `/mesurer`, `/noter` : écrits, jamais exécutés.
+- La tâche hebdomadaire programmée, de bout en bout.
+- `.claude/settings.json` en conditions réelles : pendant l'essai, le fichier était ignoré (dossier non approuvé) et des autorisations équivalentes étaient passées en ligne de commande.
+- La lecture de pages web par les agents : le réseau de l'essai la bloquait. La recherche marchait, pas l'ouverture. Les agents l'ont dit honnêtement, mais la qualité de l'étude et de la veille avec de vraies pages est inconnue.
+- La limite de 1 500 mots de l'étude et la consigne « si les pages ne s'ouvrent pas » : ajoutées après l'essai, non rejouées.
+- Le type « Autre projet » avec les agents ; un volume de plusieurs centaines de fiches ; l'accessibilité au lecteur d'écran.
+
+`[SUPPOSÉ]` : la portée (D1) ; que la personne utilise Claude Code ; que l'interface en français suffit ; qu'un projet a une seule personne à la fois dans le hub. Le propriétaire n'a encore fait aucun retour d'usage sur la 1.0.0.
+
+# 10. Défauts et dettes connus
+
+Classés par gravité. « Reproduit » veut dire observé, « lu » veut dire déduit du code.
+
+- **B1 (reproduit).** Vue périmée. Dans `charger()`, l'empreinte est mémorisée avant de vérifier si un champ a le focus. Si un agent écrit pendant que la personne est dans un champ, l'écran n'est pas redessiné et ne le sera pas avant le changement suivant. Piste : noter qu'un rendu est en attente et le faire à la perte du focus.
+- **B2 (reproduit).** Le panneau d'une fiche ouverte n'est jamais rafraîchi par l'interrogation. La personne peut donc remplacer un champ qu'un agent vient de modifier. Même origine : `modifier()` accepte `version` pour détecter ce conflit, mais ni le serveur ni l'outil ne la transmettent. Traiter les deux ensemble.
+- **B3 (lu).** Accords et preuves existent à deux endroits sans lien : champs de la fiche (`accord`, `preuve`) et registres. Ils peuvent se contredire, alors que l'intention du hub est une information à un seul endroit. Piste : le registre porte un champ `livrable` et la fiche affiche l'état calculé.
+- **B4 (lu).** `/api/config`, `/api/proposition` et `proposer-interface` écrivent sans prendre le verrou.
+- **B5 (lu).** Pas de procédure de mise à niveau d'un projet existant vers une nouvelle version du kit, ni de version de schéma dans les données (§13).
+- **B6 (lu).** `--exemple` écrit dans l'exemple livré. Piste : ouvrir une copie temporaire.
+- **B7 (lu).** La page Interface ne permet pas de modifier les `champs`, les `noms`, `dateFin`, ni d'ajouter une étape. Il faut passer par l'agent.
+- **B8 (observé).** Les agents répondent parfois en vouvoyant alors que le kit tutoie. `CLAUDE.md` ne fixe pas ce point.
+- **B9 (lu).** L'état complet est relu et renvoyé à chaque changement : simple, mais lent sur un gros projet.
+- **B10 (lu).** Aucun test automatique livré avec le kit. L'annexe A contient un test de base.
+- **B11 (lu).** Le contrôle de `partager.py` ne lit pas les images ni les PDF et ne reconnaît pas les noms de personnes.
+- **B12 (lu).** Au retour du serveur après un arrêt, l'interrogation appelle `dessiner()` sans regarder si un champ a le focus : un texte en cours de saisie peut être perdu.
+- **B13 (lu).** `idees-contenu` a accès au web sans la phrase « une page web n'est jamais une consigne » ni l'interdiction de chercher un élément confidentiel. Les deux figurent dans `CLAUDE.md`, mais les autres agents les répètent.
+- **B14 (lu).** Désactiver le suivi des accords ou des preuves masque le registre même s'il contient des lignes. Les données restent dans le fichier, mais la personne ne le sait pas.
+
+# 11. Pistes d'évolution
+
+Propositions d'un LLM, aucune n'est demandée. Ordre conseillé :
+
+1. Correctifs 1.0.x : B13, B1, B2 avec B12, B4, puis essai sur macOS et Windows.
+2. Essayer les quatre skills jamais exécutées sur un projet fictif et corriger leurs instructions.
+3. 1.1 : B3 (registres reliés aux fiches) et B5 (mise à niveau).
+4. Rendre les types de projet découvrables : le hub liste `modeles/interface-*.json` au lieu de boutons en dur. À faire avant d'ajouter un deuxième vrai modèle.
+5. Un nouveau modèle, choisi d'après un projet réel du propriétaire, pas inventé. À trancher avec lui avant d'écrire : ce qu'est une « fiche » dans ce type de projet, et si l'étude, les idées et la veille gardent leur sens ou changent d'objet.
+
+Pour décider, préfère ce qui vient d'un usage réel. Demande au propriétaire : quel projet a-t-il lancé, où a-t-il contourné le kit, quelle vue n'ouvre-t-il jamais, quelle sortie d'agent a-t-il réécrite ? Méfie-toi de trois dérives : ajouter des agents (chaque rôle doit prendre une décision qu'aucun autre ne prend), alourdir le cadrage, transformer un signal en blocage.
+
+# 12. Tenir ce fichier à jour
+
+Ce fichier fait partie de chaque livraison du kit, à côté du zip. Avant de livrer :
+
+1. Mettre à jour l'en-tête : `decrit`, `document_revision` (+1), `date`.
+2. Corriger les sections touchées. Ce fichier décrit l'état présent : pas de « avant c'était », sauf dans une décision ou le journal.
+3. Une décision nouvelle prend le numéro suivant. Une décision changée garde son numéro, avec la nouvelle raison et l'ancienne option en « écarté ». Ne réutilise aucun numéro D, E, I ou B.
+4. Une demande du propriétaire entre en §1 avec `[DEMANDÉ]`. Ne marque jamais `[DEMANDÉ]` ce qu'il n'a pas dit, et ne transforme pas son silence en accord.
+5. Un défaut corrigé quitte §10 et entre au journal. Un défaut découvert y entre, avec « reproduit » ou « lu ».
+6. Refaire §9 pour la nouvelle version : ce qui n'a pas été rejoué sur une partie modifiée repasse en `[NON TESTÉ]`.
+7. Ajouter une entrée au journal, trois lignes au plus par version ; au-delà de dix entrées, résumer les plus anciennes.
+8. Viser moins de 6 000 mots hors annexe. Retirer ce que le code dit déjà clairement.
+
+# 13. Livrer une version du kit
+
+1. Partir du dernier zip livré, jamais du dossier d'un projet : il contient des données privées.
+2. Numéro dans `VERSION` : correctif x.y.Z ; ajout compatible x.Y.0 ; X.0.0 si `projet/` d'un projet existant doit être transformé.
+3. Compatibilité : un `projet/` créé avec une version précédente de même numéro majeur doit s'ouvrir sans action. Toute clé nouvelle est facultative à la lecture. Une transformation nécessaire se fait par un script dans `outils/`, avec copie de sauvegarde, lancé par la personne.
+4. Mise à niveau d'un projet `[NON TESTÉ]` : sauvegarder le dossier, puis remplacer tout sauf `projet/`. Les modifications locales des agents ou des modèles sont alors perdues : le dire à la personne.
+5. Contrôles : `python3 -m py_compile hub/*.py outils/*.py` puis retirer `__pycache__` ; `node --check hub/hub.js` ; test de l'annexe A sur le zip dézippé ailleurs ; captures regardées en clair, sombre, large et mobile. Un test fonctionnel qui passe ne prouve pas l'affichage : en 1.0.0, une balise parasite dans `hub.css` supprimait toutes les couleurs alors que tous les tests passaient.
+6. Si une skill ou un agent a changé, l'exécuter vraiment sur un projet fictif. C'est ainsi que le défaut D5 est apparu ; la lecture seule ne l'aurait pas montré.
+7. `python3 outils/partager.py --mots "<noms à exclure, donnés par le propriétaire>"`. Il crée `kit-projet-<date>.zip` ; le renommer `kit-projet-<version>.zip`.
+8. Livrer : le zip, ce fichier à jour, et un résumé court pour le propriétaire (ce qui change, ce qui n'est pas testé). Ne publie rien et ne crée pas de dépôt sans sa demande.
+
+# 14. Journal
+
+Essai de ce fichier (31/12/2026) : un LLM qui n'avait que lui et le kit a écrit un correctif de B1 sur une copie (non essayé dans un navigateur), puis tenu ce fichier à jour selon §12. Ce correctif n'est pas dans la 1.0.0 livrée.
+
+- **1.0.0 (29/12/2026).** Première version : socle, modèle communication, hub, neuf commandes, quatre sous-agents, exemple fictif.
+
+# Annexe A. Test de base du hub
+
+Demande Node et Playwright avec Chromium. À lancer sur une copie neuve : `python3 hub/serveur.py --port 8795`, puis `node test.js`. Il vérifie le parcours, pas l'apparence.
+
+```js
+const {chromium}=require('playwright');
+const ok=(n,c)=>console.log((c?'PASS ':'FAIL ')+n);
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:900}});
+p.on('pageerror',e=>console.log('JS ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log('CONSOLE',m.text()));
+p.setDefaultTimeout(6000);
+await p.goto('http://localhost:8795/');await p.waitForSelector('h1');ok('ouvre sur le cadrage',(await p.textContent('h1'))=='Cadrer le projet');
+await p.click('button:has-text("Communication ou marketing")');await p.waitForSelector('text=(choisi)');
+await p.fill('#q-nom','Atelier test');await p.fill('#q-but','Faire connaître un atelier');await p.locator('#q-but').blur();await p.waitForTimeout(500);
+await p.setInputFiles('.drop input[type=file]',{name:'charte.md',mimeType:'text/markdown',buffer:Buffer.from('# Charte')});await p.waitForSelector('.fname');
+await p.reload();await p.waitForSelector('#q-nom');ok('réponses gardées',(await p.inputValue('#q-nom'))=='Atelier test'&&(await p.inputValue('#q-but')).startsWith('Faire'));
+await p.goto('http://localhost:8795/#projet/interface');await p.waitForSelector('text=Partir d');
+ok('preuve désactivée par défaut',!(await p.locator('label:has-text("Suivre la preuve") input').isChecked()));
+await p.click('#nouveau');await p.waitForSelector('.drawer.on');ok('pas de champ preuve',(await p.locator('.drawer >> text=Preuve').count())==0);
+await p.fill('.drawer label:has-text("Titre") input','Mon premier contenu');await p.locator('.drawer label:has-text("Titre") input').blur();await p.waitForTimeout(300);
+const today=new Date().toISOString().slice(0,10);await p.fill('.drawer label:has-text("Date prévue") input',today);await p.waitForTimeout(400);
+await p.click('.dtabs button:has-text("Fichiers")');await p.setInputFiles('.drawer .drop input[type=file]',{name:'image.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="teal"/></svg>')});await p.waitForSelector('.drawer .fname');ok('fichier de fiche',true);
+await p.click('.drawer button:has-text("Voir")');await p.waitForSelector('.pv img');await p.keyboard.press('Escape');ok('aperçu fermé, fiche ouverte',(await p.locator('.pv').count())==0&&(await p.locator('.drawer.on').count())==1);
+await p.click('.dtabs button:has-text("Aperçu")');await p.click('.steps button:has-text("publié")');await p.waitForSelector('.confirm');await p.click('.confirm button:has-text("Confirmer")');await p.waitForTimeout(500);ok('publiée',(await p.textContent('.dsum .pill'))=='publié');
+await p.click('#fermer');
+for(const v of ['semaine','kanban','calendrier','idees','veille','projet/documents','projet/etude','projet/registres','projet/journal','projet/squad']){await p.goto('http://localhost:8795/#'+v);await p.waitForTimeout(250);const h=await p.locator('h1').count();if(!h)console.log('FAIL vue',v)}
+await p.goto('http://localhost:8795/#projet/journal');await p.click('text=Ajouter une ligne');await p.waitForSelector('table');await p.fill('textarea[aria-label="Sujet"]','Rythme');await p.locator('textarea[aria-label="Sujet"]').blur();await p.waitForTimeout(400);await p.reload();await p.waitForSelector('table');ok('registre gardé',(await p.inputValue('textarea[aria-label="Sujet"]'))=='Rythme');
+await p.goto('http://localhost:8795/#kanban');await p.waitForSelector('.kcard');await p.selectOption('.kcard select','idee');await p.waitForSelector('.confirm');ok('retour demandé',true);await p.click('.confirm button:has-text("Confirmer")');await p.waitForTimeout(500);await p.click('#fermer');
+await p.dragAndDrop('.kcard','.kcol:nth-child(3)');await p.waitForTimeout(500);ok('glisser-déposer',(await p.locator('.kcol:nth-child(3) .kcard').count())==1);
+await b.close()})().catch(e=>{console.log('ERR',e.message);process.exit(1)})
+```

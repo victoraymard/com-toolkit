@@ -1,0 +1,22 @@
+{
+ "modele": "simple",
+ "nom": "Nouveau projet",
+ "couleur": "#2F4B8F",
+ "theme": "auto",
+ "vocabulaire": {"un": "livrable", "des": "livrables", "nouveau": "Nouveau livrable", "fini": "livré", "dateFin": "Date de livraison"},
+ "onglets": ["semaine", "kanban", "calendrier"],
+ "accueil": "semaine",
+ "statuts": [
+  {"id": "idee", "nom": "à étudier", "role": "idee"},
+  {"id": "retenu", "nom": "à faire", "role": "preparation"},
+  {"id": "production", "nom": "en cours", "role": "production"},
+  {"id": "relecture", "nom": "en relecture", "role": "relecture"},
+  {"id": "valide", "nom": "validé", "role": "valide"},
+  {"id": "livre", "nom": "livré", "role": "fini"}
+ ],
+ "listes": {"format": ["Document", "Présentation", "Maquette", "Tableau"], "public": [], "axe": [], "canaux": []},
+ "noms": {"format": "Type", "public": "Destinataire", "axe": "Chantier", "canaux": "Diffusion"},
+ "champs": [{"id": "attendu", "nom": "Résultat attendu", "type": "long", "suivi": true}],
+ "regles": {"preuves": false, "accords": false, "mesureJours": 0},
+ "veille": {"active": false, "jour": 1, "heure": "08:00"}
+}

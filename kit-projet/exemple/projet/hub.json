@@ -1,0 +1,128 @@
+{
+ "modele": "communication",
+ "nom": "Atelier Rayon",
+ "couleur": "#1F5C45",
+ "theme": "auto",
+ "vocabulaire": {
+  "un": "publication",
+  "des": "publications",
+  "nouveau": "Nouvelle publication",
+  "fini": "publiée",
+  "dateFin": "Date de publication"
+ },
+ "onglets": [
+  "semaine",
+  "calendrier",
+  "kanban",
+  "idees",
+  "veille"
+ ],
+ "accueil": "semaine",
+ "statuts": [
+  {
+   "id": "idee",
+   "nom": "idée",
+   "role": "idee"
+  },
+  {
+   "id": "retenu",
+   "nom": "à préparer",
+   "role": "preparation"
+  },
+  {
+   "id": "production",
+   "nom": "en préparation",
+   "role": "production"
+  },
+  {
+   "id": "relecture",
+   "nom": "à relire",
+   "role": "relecture"
+  },
+  {
+   "id": "valide",
+   "nom": "validée",
+   "role": "valide"
+  },
+  {
+   "id": "publie",
+   "nom": "publiée",
+   "role": "fini"
+  },
+  {
+   "id": "mesure",
+   "nom": "mesurée",
+   "role": "mesure"
+  }
+ ],
+ "listes": {
+  "format": [
+   "Photo",
+   "Carrousel",
+   "Vidéo courte",
+   "Story",
+   "Newsletter",
+   "Affiche"
+  ],
+  "public": [
+   "Trajets à vélo",
+   "Parents"
+  ],
+  "axe": [
+   "Oser réparer",
+   "Ateliers du samedi",
+   "Vélos d'enfants",
+   "Ouverture"
+  ],
+  "canaux": [
+   "Instagram",
+   "Newsletter",
+   "Affiche en boutique"
+  ]
+ },
+ "noms": {
+  "format": "Format",
+  "public": "Public",
+  "axe": "Sujet",
+  "canaux": "Canaux"
+ },
+ "champs": [
+  {
+   "id": "texte",
+   "nom": "Texte ou légende",
+   "type": "long",
+   "suivi": true
+  },
+  {
+   "id": "photo",
+   "nom": "Photo ou geste à montrer",
+   "type": "court"
+  },
+  {
+   "id": "texteVisuel",
+   "nom": "Texte des visuels",
+   "type": "long"
+  },
+  {
+   "id": "action",
+   "nom": "Appel à l'action",
+   "type": "court",
+   "suivi": true
+  },
+  {
+   "id": "lienReservation",
+   "nom": "Lien de réservation",
+   "type": "lien"
+  }
+ ],
+ "regles": {
+  "preuves": false,
+  "accords": true,
+  "mesureJours": 7
+ },
+ "veille": {
+  "active": true,
+  "jour": 1,
+  "heure": "08:00"
+ }
+}

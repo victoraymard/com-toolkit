@@ -1,0 +1,28 @@
+{
+ "modele": "communication",
+ "nom": "Nouveau projet",
+ "couleur": "#0B6E5F",
+ "theme": "auto",
+ "vocabulaire": {"un": "contenu", "des": "contenus", "nouveau": "Nouveau contenu", "fini": "publié", "dateFin": "Date de publication"},
+ "onglets": ["semaine", "kanban", "calendrier", "idees", "veille"],
+ "accueil": "semaine",
+ "statuts": [
+  {"id": "idee", "nom": "idée", "role": "idee"},
+  {"id": "retenu", "nom": "retenu", "role": "preparation"},
+  {"id": "production", "nom": "en production", "role": "production"},
+  {"id": "relecture", "nom": "en relecture", "role": "relecture"},
+  {"id": "valide", "nom": "validé", "role": "valide"},
+  {"id": "publie", "nom": "publié", "role": "fini"},
+  {"id": "mesure", "nom": "mesuré", "role": "mesure"}
+ ],
+ "listes": {"format": ["Carrousel", "Vidéo courte", "Image", "Story", "Newsletter", "Article"], "public": [], "axe": [], "canaux": []},
+ "noms": {"format": "Format", "public": "Public", "axe": "Axe de message", "canaux": "Canaux"},
+ "champs": [
+  {"id": "texte", "nom": "Texte ou légende", "type": "long", "suivi": true},
+  {"id": "texteVisuel", "nom": "Texte des visuels", "type": "long"},
+  {"id": "action", "nom": "Appel à l'action", "type": "court", "suivi": true},
+  {"id": "motsCles", "nom": "Mots-clés ou hashtags", "type": "court"}
+ ],
+ "regles": {"preuves": false, "accords": true, "mesureJours": 7},
+ "veille": {"active": true, "jour": 1, "heure": "08:00"}
+}

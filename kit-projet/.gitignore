@@ -1,0 +1,7 @@
+# Le contenu du projet reste sur ton ordinateur. Pour le partager avec Git, voir LISEZMOI.md.
+/projet/*
+!/projet/.gitkeep
+.DS_Store
+__pycache__/
+.claude/settings.local.json
+*.zip

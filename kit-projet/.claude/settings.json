@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 outils/donnees.py *)",
+      "Edit(/projet/**)",
+      "WebSearch",
+      "WebFetch"
+    ],
+    "deny": [
+      "Edit(/projet/donnees/**)"
+    ]
+  }
+}
