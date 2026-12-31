@@ -1,0 +1,7 @@
+# Les lanceurs ne marchent qu'avec les fins de ligne de leur système
+*.command text eol=lf
+*.bat text eol=crlf
+
+*.zip binary
+*.woff2 binary
+*.png binary

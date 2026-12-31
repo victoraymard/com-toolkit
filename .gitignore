@@ -1,0 +1,15 @@
+# Système
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Réglages personnels de Claude Code
+.claude/settings.local.json
+.claude/.cc-writes/
+
+# Zips de travail : seules les versions livrées sont suivies
+*.zip
+!/releases/*.zip
