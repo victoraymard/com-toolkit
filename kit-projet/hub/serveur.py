@@ -5,6 +5,7 @@ Bibliothèque standard seulement. N'écoute que sur cette machine (127.0.0.1).
 Le hub n'appelle aucun service extérieur : il lit et écrit le dossier projet/.
 """
 import argparse
+import errno
 import hashlib
 import json
 import mimetypes
@@ -257,7 +258,10 @@ def main():
     m.initialiser()
     try:
         s = ThreadingHTTPServer(("127.0.0.1", o.port), Hub)
-    except OSError:
+    except OSError as e:
+        if e.errno != errno.EADDRINUSE:
+            sys.exit(f"Impossible d'ouvrir le port {o.port} : {e.strerror or e}.\n"
+                     "Le système ou un logiciel de sécurité bloque peut-être le hub.")
         sys.exit(f"Le port {o.port} est déjà pris. Le hub est peut-être déjà ouvert : http://localhost:{o.port}\n"
                  f"Sinon : python3 hub/serveur.py --port {o.port + 1}")
     print(f"Hub du projet : http://localhost:{o.port}  (Ctrl+C pour arrêter)", flush=True)

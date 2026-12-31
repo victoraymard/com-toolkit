@@ -4,7 +4,7 @@ Un dossier pour lancer un projet avec une squad d'agents Claude et un hub qui mo
 
 ## Démarrer
 1. Copie ce dossier et donne-lui le nom du projet. Un dossier par projet.
-2. Ouvre le hub : double-clic sur `lancer.command` (Mac) ou `lancer.bat` (Windows). Il s'ouvre sur la page de cadrage. Il faut Python 3 ; sur Mac, au premier lancement, fais un clic droit puis Ouvrir.
+2. Ouvre le hub : double-clic sur `lancer.command` (Mac) ou `lancer.bat` (Windows). Il s'ouvre sur la page de cadrage. Il faut Python 3. Si ton Mac bloque le premier lancement, ouvre Réglages Système, puis Confidentialité et sécurité, et clique sur « Ouvrir quand même ».
 3. Réponds à ce que tu sais, et dépose tes documents.
 4. Ouvre le même dossier dans Claude Code et tape `/cadrage`. L'agent pose ses questions, écrit la fiche de contexte et te propose une interface adaptée au projet. Tu l'essaies dans le hub avant de l'adopter.
 5. Continue avec `/etude`, puis `/idees`.
@@ -56,4 +56,5 @@ Le suivi des preuves est **facultatif** et désactivé au départ. Tu l'actives 
 - Les autorisations fournies laissent les agents écrire dans `projet/`, chercher et lire sur le web. Tu peux les changer dans `.claude/settings.json`.
 - Une étude ou une veille écrite par un agent peut se tromper : ouvre les sources avant une décision importante.
 
-Polices Barlow et Barlow Condensed sous licence OFL, jointe dans `hub/polices/`.
+## Licence
+Le kit est sous licence MIT (fichier `LICENSE`) : tu peux l'utiliser, le modifier et le partager, à condition de garder ce fichier. Elle porte sur le kit, pas sur ce que tu écris dans `projet/`. Polices Barlow et Barlow Condensed sous licence OFL, jointe dans `hub/polices/`.

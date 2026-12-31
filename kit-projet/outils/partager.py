@@ -14,7 +14,7 @@ import sys
 import zipfile
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KIT = ["CLAUDE.md", "LISEZMOI.md", "VERSION", ".gitignore", "lancer.command", "lancer.bat", ".claude", "hub", "outils", "modeles", "exemple"]
+KIT = ["CLAUDE.md", "LISEZMOI.md", "LICENSE", "VERSION", ".gitignore", "lancer.command", "lancer.bat", ".claude", "hub", "outils", "modeles", "exemple"]
 SAUTE = {"__pycache__", ".git", ".DS_Store", "settings.local.json", "_corbeille", ".verrou"}
 MOTIFS = {
     "adresse e-mail": r"[\w.+-]+@[\w-]+\.[a-zA-Z]{2,}",

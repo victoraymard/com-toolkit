@@ -20,7 +20,7 @@ Tu expliques ton projet une fois. Le kit t'aide ensuite à trouver des idées, �
 
 ## Installer le kit
 
-1. Ouvre **[kit-projet-1.0.0.zip](releases/kit-projet-1.0.0.zip)**, puis clique sur le bouton de téléchargement (la flèche vers le bas).
+1. Ouvre **[kit-projet-1.0.1.zip](releases/kit-projet-1.0.1.zip)**, puis clique sur le bouton de téléchargement (la flèche vers le bas).
 2. Décompresse le fichier et donne au dossier le nom de ton projet. Garde un dossier par projet.
 3. Ouvre le hub :
    - **Mac** : double-clique sur `lancer.command`.
@@ -76,7 +76,7 @@ Oui. Relis ce qu'ils écrivent et ouvre les sources avant une décision importan
 Oui, mais ton dossier contient tes informations. Le fichier `LISEZMOI.md`, dans le kit, explique comment préparer un zip à partager.
 
 **Le kit a-t-il été testé partout ?**
-Pas encore. La version 1.0.0 a été essayée sur Linux, et le hub s'ouvre sur Mac. Windows n'a pas été essayé.
+Pas encore : la 1.0.1 est une pré-version. Le kit a été essayé sur Linux, et le hub s'ouvre sur Mac. Windows n'a pas été essayé.
 
 ## Pour faire évoluer le kit
 
@@ -89,5 +89,9 @@ Cette partie s'adresse à la personne qui maintient le kit. Pour t'en servir, tu
 | [`maintenance/`](maintenance/) | Les raisons des choix, les défauts connus, la marche à suivre pour livrer une version |
 
 Ouvre la racine de ce dépôt dans Claude Code et décris le changement voulu : `CLAUDE.md` lui indique comment travailler.
+
+## Licence
+
+Le kit est sous [licence MIT](LICENSE) : tu peux l'utiliser, le modifier et le partager, à condition de garder le fichier de licence. Ce que tu écris dans ton projet reste à toi.
 
 Les polices Barlow et Barlow Condensed sont distribuées sous [licence OFL](kit-projet/hub/polices/LICENCE-Barlow-OFL.txt).
